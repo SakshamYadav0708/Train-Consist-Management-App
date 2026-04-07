@@ -1,83 +1,62 @@
 import java.util.ArrayList;
+import java.util.List;
 
-// Coach class representing each coach in the train
-class Coach {
-    private String coachId;
-    private String coachType;
+/**
+ * ============================================================
+ * MAIN CLASS - tcmUC2
+ * ============================================================
+ * * Use Case 2: Add Passenger Bogies to Train
+ * * Description:
+ * This class demonstrates how passenger bogies can be
+ * managed dynamically using ArrayList operations.
+ * * At this stage, the application:
+ * - Adds new bogies to the train
+ * - Removes existing bogies
+ * - Checks for bogie availability
+ * - Displays the final consist
+ * * This maps CRUD operations using ArrayList.
+ * * @author Developer
+ * @version 2.0
+ */
 
-    public Coach(String coachId, String coachType) {
-        this.coachId = coachId;
-        this.coachType = coachType;
-    }
-
-    public String getCoachId() {
-        return coachId;
-    }
-
-    public String getCoachType() {
-        return coachType;
-    }
-
-    @Override
-    public String toString() {
-        return coachId + " (" + coachType + ")";
-    }
-}
-
-// Train class managing list of coaches
-class Train {
-    private String trainName;
-    private ArrayList<Coach> coaches;
-
-    public Train(String trainName) {
-        this.trainName = trainName;
-        this.coaches = new ArrayList<>();
-    }
-
-    // Add coach to train
-    public void addCoach(Coach coach) {
-        // Prevent duplicate coach IDs
-        for (Coach c : coaches) {
-            if (c.getCoachId().equals(coach.getCoachId())) {
-                System.out.println("Duplicate Coach ID not allowed: " + coach.getCoachId());
-                return;
-            }
-        }
-        coaches.add(coach);
-        System.out.println("Coach added: " + coach);
-    }
-
-    // Display train consist
-    public void displayConsist() {
-        System.out.println("\nTrain: " + trainName);
-        if (coaches.isEmpty()) {
-            System.out.println("No coaches attached.");
-            return;
-        }
-
-        System.out.println("Train Consist:");
-        for (int i = 0; i < coaches.size(); i++) {
-            System.out.println((i + 1) + ". " + coaches.get(i));
-        }
-    }
-}
-
-// Main class for UC1
 public class TCM {
+
     public static void main(String[] args) {
 
-        // Create Train
-        Train train = new Train("Express-101");
+        // Display banner
+        System.out.println("==============================================");
+        System.out.println(" UC2 - Add Passenger Bogies to Train ");
+        System.out.println("==============================================\n");
 
-        // Add Coaches
-        train.addCoach(new Coach("C1", "Sleeper"));
-        train.addCoach(new Coach("C2", "AC"));
-        train.addCoach(new Coach("C3", "General"));
+        // Create an ArrayList to hold passenger bogies
+        List<String> passengerBogies = new ArrayList<>();
 
-        // Attempt duplicate
-        train.addCoach(new Coach("C2", "AC"));
+        // ---- CREATE (Add bogies) ----
+        // add() attaches a new bogie to the train
+        passengerBogies.add("Sleeper");
+        passengerBogies.add("AC Chair");
+        passengerBogies.add("First Class");
 
-        // Display Train Consist
-        train.displayConsist();
+        System.out.println("After Adding Bogies:");
+        System.out.println("Passenger Bogies : " + passengerBogies + "\n");
+
+        // ---- DELETE (Remove bogie) ----
+        // Removing 'AC Chair' from the list
+        passengerBogies.remove("AC Chair");
+
+        System.out.println("After Removing 'AC Chair':");
+        System.out.println("Passenger Bogies : " + passengerBogies + "\n");
+
+        // ---- READ (Check availability) ----
+        // Checking if 'Sleeper' exists in the list
+        System.out.println("Checking if 'Sleeper' exists:");
+        boolean hasSleeper = passengerBogies.contains("Sleeper");
+        System.out.println("Contains Sleeper? : " + hasSleeper + "\n");
+
+        // Display final state
+        System.out.println("Final Train Passenger Consist:");
+        System.out.println(passengerBogies + "\n");
+
+        System.out.println("UC2 operations completed successfully...");
     }
 }
