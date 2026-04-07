@@ -1,20 +1,16 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 public class TCM {
 
-    // Inner class to represent a Goods Bogie
-    static class GoodsBogie {
-        String type;
-        String cargo;
+    static class Bogie {
+        String id;
+        int capacity;
 
-        GoodsBogie(String type, String cargo) {
-            this.type = type;
-            this.cargo = cargo;
-        }
-
-        @Override
-        public String toString() {
-            return String.format("[%s | Cargo: %s]", type, cargo);
+        Bogie(String id, int capacity) {
+            this.id = id;
+            this.capacity = capacity;
         }
     }
 
@@ -22,41 +18,50 @@ public class TCM {
 
         // Display banner
         System.out.println("==============================================");
-        System.out.println(" UC12 - Stream Safety Validation (allMatch) ");
+        System.out.println(" UC13 - Performance: Loop vs Stream ");
         System.out.println("==============================================\n");
 
-        // 1. Valid Train Formation
-        List<GoodsBogie> validTrain = new ArrayList<>();
-        validTrain.add(new GoodsBogie("Cylindrical", "Petroleum"));
-        validTrain.add(new GoodsBogie("Open", "Coal"));
-        validTrain.add(new GoodsBogie("Cylindrical", "Petroleum"));
+        // 1. Prepare a large dataset (10,000 bogies)
+        List<Bogie> largeDataset = new ArrayList<>();
+        for (int i = 1; i <= 10000; i++) {
+            // Alternating capacities between 30 and 80
+            largeDataset.add(new Bogie("B" + i, (i % 2 == 0) ? 80 : 30));
+        }
 
-        // 2. Invalid Train Formation (Violation: Cylindrical carrying Coal)
-        List<GoodsBogie> invalidTrain = new ArrayList<>();
-        invalidTrain.add(new GoodsBogie("Cylindrical", "Petroleum"));
-        invalidTrain.add(new GoodsBogie("Cylindrical", "Coal")); // Violation
-        invalidTrain.add(new GoodsBogie("Box", "Grain"));
+        System.out.println("Dataset Size: " + largeDataset.size() + " bogies\n");
 
-        // 3. Empty Train
-        List<GoodsBogie> emptyTrain = new ArrayList<>();
+        // ---- APPROACH 1: TRADITIONAL LOOP ----
+        long startLoop = System.nanoTime();
+        List<Bogie> loopFiltered = new ArrayList<>();
+        for (Bogie b : largeDataset) {
+            if (b.capacity > 60) {
+                loopFiltered.add(b);
+            }
+        }
+        long endLoop = System.nanoTime();
+        long loopDuration = endLoop - startLoop;
 
-        // Execution of Validations
-        runSafetyCheck(validTrain, "Standard Valid Train");
-        runSafetyCheck(invalidTrain, "Train with Rule Violation");
-        runSafetyCheck(emptyTrain, "Empty Bogie List");
+        // ---- APPROACH 2: JAVA STREAMS ----
+        long startStream = System.nanoTime();
+        List<Bogie> streamFiltered = largeDataset.stream()
+                .filter(b -> b.capacity > 60)
+                .collect(Collectors.toList());
+        long endStream = System.nanoTime();
+        long streamDuration = endStream - startStream;
 
-        System.out.println("\nUC12 safety validation completed...");
-    }
+        // Display Results
+        System.out.println("--- Filtering Results ---");
+        System.out.println("Loop Filtered Count   : " + loopFiltered.size());
+        System.out.println("Stream Filtered Count : " + streamFiltered.size());
+        System.out.println("Results Match?        : " + (loopFiltered.size() == streamFiltered.size()));
 
-    private static void runSafetyCheck(List<GoodsBogie> train, String scenario) {
-        System.out.println("Scenario: " + scenario);
+        System.out.println("\n--- Execution Time (Nanoseconds) ---");
+        System.out.println("Loop Execution Time   : " + loopDuration + " ns");
+        System.out.println("Stream Execution Time : " + streamDuration + " ns");
 
-        boolean isSafe = train.stream().allMatch(bogie ->
-                !bogie.type.equals("Cylindrical") || bogie.cargo.equals("Petroleum")
-        );
-
-        System.out.println("Bogie List: " + train);
-        System.out.println("Safety Validation Result: " + (isSafe ? "SAFE [PASS]" : "UNSAFE [FAIL]"));
-        System.out.println("----------------------------------------------");
+        // Performance Insight
+        String faster = (loopDuration < streamDuration) ? "Loop" : "Stream";
+        System.out.println("\nPerformance Note: In this run, " + faster + " was faster.");
+        System.out.println("UC13 benchmarking completed...");
     }
 }
