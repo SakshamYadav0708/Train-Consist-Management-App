@@ -1,23 +1,4 @@
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * ============================================================
- * MAIN CLASS - tcmUC2
- * ============================================================
- * * Use Case 2: Add Passenger Bogies to Train
- * * Description:
- * This class demonstrates how passenger bogies can be
- * managed dynamically using ArrayList operations.
- * * At this stage, the application:
- * - Adds new bogies to the train
- * - Removes existing bogies
- * - Checks for bogie availability
- * - Displays the final consist
- * * This maps CRUD operations using ArrayList.
- * * @author Developer
- * @version 2.0
- */
+import java.util.LinkedList;
 
 public class TCM {
 
@@ -25,38 +6,36 @@ public class TCM {
 
         // Display banner
         System.out.println("==============================================");
-        System.out.println(" UC2 - Add Passenger Bogies to Train ");
+        System.out.println(" UC4 - Maintain Ordered Bogie Consist ");
         System.out.println("==============================================\n");
 
-        // Create an ArrayList to hold passenger bogies
-        List<String> passengerBogies = new ArrayList<>();
+        // Create a LinkedList
+        // LinkedList maintains insertion order and allows fast inserts
+        LinkedList<String> trainConsist = new LinkedList<>();
 
-        // ---- CREATE (Add bogies) ----
-        // add() attaches a new bogie to the train
-        passengerBogies.add("Sleeper");
-        passengerBogies.add("AC Chair");
-        passengerBogies.add("First Class");
+        // Adding bogies in sequence
+        trainConsist.add("Engine");
+        trainConsist.add("Sleeper");
+        trainConsist.add("AC");
+        trainConsist.add("Cargo");
+        trainConsist.add("Guard");
 
-        System.out.println("After Adding Bogies:");
-        System.out.println("Passenger Bogies : " + passengerBogies + "\n");
+        System.out.println("Initial Train Consist:");
+        System.out.println(trainConsist + "\n");
 
-        // ---- DELETE (Remove bogie) ----
-        // Removing 'AC Chair' from the list
-        passengerBogies.remove("AC Chair");
+        // Inserting 'Pantry Car' at position 2 (0-indexed: Engine=0, Sleeper=1, Pantry Car=2)
+        trainConsist.add(2, "Pantry Car");
 
-        System.out.println("After Removing 'AC Chair':");
-        System.out.println("Passenger Bogies : " + passengerBogies + "\n");
+        System.out.println("After Inserting 'Pantry Car' at position 2:");
+        System.out.println(trainConsist + "\n");
 
-        // ---- READ (Check availability) ----
-        // Checking if 'Sleeper' exists in the list
-        System.out.println("Checking if 'Sleeper' exists:");
-        boolean hasSleeper = passengerBogies.contains("Sleeper");
-        System.out.println("Contains Sleeper? : " + hasSleeper + "\n");
+        // Removing bogies from front and rear
+        trainConsist.removeFirst(); // Removes Engine
+        trainConsist.removeLast();  // Removes Guard
 
-        // Display final state
-        System.out.println("Final Train Passenger Consist:");
-        System.out.println(passengerBogies + "\n");
+        System.out.println("After Removing First and Last Bogie:");
+        System.out.println(trainConsist + "\n");
 
-        System.out.println("UC2 operations completed successfully...");
+        System.out.println("UC4 ordered consist operations completed...");
     }
 }
