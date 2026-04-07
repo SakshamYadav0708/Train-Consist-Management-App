@@ -1,84 +1,47 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.regex.Pattern;
 
-/**
- * ============================================================
- * MAIN CLASS - TCM
- * ============================================================
- * * Use Case 10: Aggregate Bogie Capacity (Stream)
- * * Description:
- * This class calculates the total seating capacity of a train
- * by aggregating individual bogie capacities using the
- * Stream API's map and reduce operations.
- * * At this stage, the application:
- * - Extracts capacity values using map()
- * - Performs numeric aggregation using reduce()
- * - Handles single, multiple, and empty bogie lists
- * - Maintains original collection integrity
- * * This maps terminal operations using Stream API.
- * * @author Developer
- * @version 10.0
- */
 public class TCM {
-
-    // Inner Bogie class
-    static class Bogie {
-        String name;
-        int capacity;
-
-        Bogie(String name, int capacity) {
-            this.name = name;
-            this.capacity = capacity;
-        }
-
-        @Override
-        public String toString() {
-            return name + " (Capacity: " + capacity + ")";
-        }
-    }
 
     public static void main(String[] args) {
 
         // Display banner
         System.out.println("==============================================");
-        System.out.println(" UC10 - Aggregate Bogie Capacity (Stream) ");
+        System.out.println(" UC11 - Regex Validation (ID & Cargo) ");
         System.out.println("==============================================\n");
 
-        // Initialize the bogie list
-        List<Bogie> bogieList = new ArrayList<>();
-        bogieList.add(new Bogie("Sleeper", 72));
-        bogieList.add(new Bogie("AC Chair", 56));
-        bogieList.add(new Bogie("First Class", 24));
-        bogieList.add(new Bogie("General", 90));
+        // Define Regex Patterns
+        // ^ and $ ensure we match the entire string from start to end
+        String trainIdRegex = "^TRN-\\d{4}$";
+        String cargoCodeRegex = "^PET-[A-Z]{2}$";
 
-        // Display the list of bogies
-        System.out.println("Current Train Consist:");
-        bogieList.forEach(System.out::println);
+        // --- Test Cases for Train ID ---
+        System.out.println("--- Train ID Validation ---");
+        validateInput("TRN-1234", trainIdRegex, "Valid Train ID");
+        validateInput("TRN-123", trainIdRegex, "Invalid Digit Length (3)");
+        validateInput("TRN-12345", trainIdRegex, "Invalid Digit Length (5)");
+        validateInput("TRAIN12", trainIdRegex, "Invalid Prefix");
+        validateInput("", trainIdRegex, "Empty Input");
 
-        // ---- STREAM AGGREGATION ----
-        // 1. stream() - Starts the process
-        // 2. map(b -> b.capacity) - Extracts the integer capacity from each Bogie object
-        // 3. reduce(0, Integer::sum) - Starts at 0 and adds every capacity to the running total
-        int totalCapacity = bogieList.stream()
-                .map(b -> b.capacity)
-                .reduce(0, Integer::sum);
+        // --- Test Cases for Cargo Code ---
+        System.out.println("\n--- Cargo Code Validation ---");
+        validateInput("PET-AB", cargoCodeRegex, "Valid Cargo Code");
+        validateInput("PET-ab", cargoCodeRegex, "Invalid Case (Lowercase)");
+        validateInput("PET-12", cargoCodeRegex, "Invalid Suffix (Digits)");
+        validateInput("PET-ABC", cargoCodeRegex, "Invalid Suffix Length");
+        validateInput("AB-PET", cargoCodeRegex, "Invalid Format");
 
-        // Display the aggregated result
-        System.out.println("\n----------------------------------------------");
-        System.out.println("Total Seating Capacity : " + totalCapacity);
-        System.out.println("----------------------------------------------");
+        System.out.println("\nUC11 regex validation completed...");
+    }
 
-        // Integrity Check
-        System.out.println("\nVerification:");
-        System.out.println("Bogie count remains: " + bogieList.size());
+    /**
+     * Helper method to perform validation and print results
+     */
+    private static void validateInput(String input, String regex, String description) {
+        // String.matches() performs an exact pattern check
+        boolean isValid = input.matches(regex);
+        String status = isValid ? "[PASS]" : "[FAIL]";
 
-        // Handling Empty Case (Requirement check)
-        List<Bogie> emptyList = new ArrayList<>();
-        int emptyTotal = emptyList.stream()
-                .map(b -> b.capacity)
-                .reduce(0, Integer::sum);
-        System.out.println("Empty list aggregation result: " + emptyTotal);
-
-        System.out.println("\nUC10 aggregation operations completed...");
+        System.out.printf("%-6s | Input: '%-10s' | Case: %-25s%n",
+                status, input, description);
     }
 }
